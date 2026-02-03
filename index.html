@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorteo Equipos</title>
+    
+    <!-- Configuración PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
+            z-index: -1;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(1deg); }
+        }
+        
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+        
+        body.dark-mode::before {
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 
+                0 8px 32px rgba(31, 38, 135, 0.37),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        
+        @media (max-width: 480px) {
+            .card {
+                padding: 25px 20px;
+                border-radius: 15px;
+                max-width: 95vw;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .card {
+                padding: 20px 15px;
+                border-radius: 12px;
+            }
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border-radius: 20px;
+            z-index: -1;
+        }
+        
+        body.dark-mode .card {
+            background: rgba(30, 30, 46, 0.95);
+            color: #ffffff;
+        }
+        h1 { 
+            margin: 0 0 20px 0; 
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            animation: fadeInDown 0.6s ease;
+            letter-spacing: 0.5px;
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.3rem;
+                margin-bottom: 15px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 1.2rem;
+                margin-bottom: 12px;
+            }
+        }
+        
+        body.dark-mode h1 {
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        #resultado {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.9);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            margin: 20px 0;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        @media (max-width: 480px) {
+            #resultado {
+                font-size: 2rem;
+                min-height: 70px;
+                padding: 15px;
+                margin: 15px 0;
+                border-radius: 12px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            #resultado {
+                font-size: 1.8rem;
+                min-height: 60px;
+                padding: 12px;
+                margin: 12px 0;
+                border-radius: 10px;
+            }
+        }
+        
+        #resultado.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        body.dark-mode #resultado {
+            color: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.9);
+            padding: 15px 30px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 500;
+            border-radius: 15px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        @media (max-width: 480px) {
+            .btn {
+                font-size: 16px;
+                padding: 12px 25px;
+                border-radius: 12px;
+                margin-bottom: 8px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .btn {
+                font-size: 15px;
+                padding: 10px 20px;
+                border-radius: 10px;
+                margin-bottom: 6px;
+            }
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+            border-radius: 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .btn:hover::before {
+            opacity: 1;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-select { 
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.4);
+            animation: pulse 2s infinite;
+        }
+        
+        .btn-confirm { 
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.3) 0%, rgba(69, 160, 73, 0.3) 100%);
+            border: 1px solid rgba(76, 175, 80, 0.4);
+            display: none;
+            animation: slideInUp 0.4s ease;
+        }
+        
+        .btn-cancel { 
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.3) 0%, rgba(218, 25, 11, 0.3) 100%);
+            border: 1px solid rgba(244, 67, 54, 0.4);
+            display: none; 
+            margin-top: 5px; 
+            font-size: 14px; 
+            padding: 10px;
+            animation: slideInUp 0.4s ease 0.1s both;
+        }
+        
+        @media (max-width: 480px) {
+            .btn-cancel {
+                font-size: 13px;
+                padding: 8px;
+                margin-top: 4px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .btn-cancel {
+                font-size: 12px;
+                padding: 7px;
+                margin-top: 3px;
+            }
+        }
+
+        .btn:disabled { 
+            background: rgba(200, 200, 200, 0.2);
+            border: 1px solid rgba(200, 200, 200, 0.3);
+            color: rgba(255, 255, 255, 0.5);
+            transform: none; 
+            box-shadow: none;
+            cursor: not-allowed;
+            animation: none;
+        }
+        
+        .btn:active:not(:disabled) { 
+            transform: scale(0.95);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 25px rgba(31, 38, 135, 0.2),
+                0 4px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .loader {
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top: 3px solid rgba(255,255,255,0.8);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite, pulse 1.5s ease-in-out infinite;
+            display: none;
+            margin: 20px auto;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        @keyframes spin { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .success-animation {
+            animation: bounce 0.6s ease;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            font-size: 24px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.9);
+            z-index: 1000;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            box-shadow: 
+                0 8px 32px rgba(31, 38, 135, 0.37),
+                0 4px 16px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+            animation: floatButton 3s ease-in-out infinite;
+        }
+        
+        @keyframes floatButton {
+            0%, 100% { 
+                transform: translateY(0px) scale(1);
+            }
+            50% { 
+                transform: translateY(-10px) scale(1.02);
+            }
+        }
+        
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.1) 100%);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .theme-toggle:hover::before {
+            opacity: 1;
+        }
+        
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-5px) scale(1.1);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: rgba(255, 255, 255, 1);
+            box-shadow: 
+                0 12px 40px rgba(31, 38, 135, 0.5),
+                0 6px 20px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+        }
+        
+        .theme-toggle:active {
+            transform: translateY(-2px) scale(1.05);
+            transition: all 0.1s ease;
+        }
+        
+        @media (max-width: 480px) {
+            .theme-toggle {
+                width: 50px;
+                height: 50px;
+                top: 20px;
+                right: 20px;
+                font-size: 20px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .theme-toggle {
+                width: 45px;
+                height: 45px;
+                top: 15px;
+                right: 15px;
+                font-size: 18px;
+            }
+        }
+        
+        .counter {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+            opacity: 0.9;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 8px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: inline-block;
+        }
+        
+        @media (max-width: 480px) {
+            .counter {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+                margin-bottom: 12px;
+                border-radius: 8px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .counter {
+                font-size: 0.75rem;
+                padding: 5px 10px;
+                margin-bottom: 10px;
+                border-radius: 6px;
+            }
+        }
+        
+        body.dark-mode .counter {
+            color: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px currentColor;
+        }
+        
+        .status-online { 
+            background: rgba(76, 175, 80, 0.8);
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+        .status-offline { 
+            background: rgba(244, 67, 54, 0.8);
+            box-shadow: 0 0 10px rgba(244, 67, 54, 0.5);
+        }
+        .status-loading { 
+            background: rgba(255, 152, 0, 0.8);
+            box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+        }
+        
+        /* Fondo animado de equipos */
+        .team-clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .team-cloud {
+            position: absolute;
+            font-size: 1.2rem;
+            font-weight: 600;
+            opacity: 0.15;
+            color: rgba(255, 255, 255, 0.9);
+            white-space: nowrap;
+            animation: float linear infinite;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        
+        @media (max-width: 480px) {
+            .team-cloud {
+                font-size: 1rem;
+                opacity: 0.12;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .team-cloud {
+                font-size: 0.9rem;
+                opacity: 0.1;
+            }
+        }
+        
+        body.dark-mode .team-cloud {
+            color: rgba(255, 255, 255, 0.95);
+            opacity: 0.2;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        }
+        
+        @keyframes float {
+            from {
+                transform: translateX(-100px) translateY(0) rotate(0deg);
+            }
+            to {
+                transform: translateX(calc(100vw + 100px)) translateY(-20px) rotate(5deg);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            @keyframes float {
+                from {
+                    transform: translateX(-50px) translateY(0) rotate(0deg);
+                }
+                to {
+                    transform: translateX(calc(100vw + 50px)) translateY(-15px) rotate(3deg);
+                }
+            }
+        }
+        
+        @media (max-width: 360px) {
+            @keyframes float {
+                from {
+                    transform: translateX(-30px) translateY(0) rotate(0deg);
+                }
+                to {
+                    transform: translateX(calc(100vw + 30px)) translateY(-10px) rotate(2deg);
+                }
+            }
+        }
+        
+        .team-cloud.slow {
+            animation-duration: 25s;
+        }
+        
+        .team-cloud.medium {
+            animation-duration: 20s;
+        }
+        
+        .team-cloud.fast {
+            animation-duration: 15s;
+        }
+        
+        /* Splash Screen */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            overflow: hidden;
+        }
+        
+        body.dark-mode .splash-screen {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+        
+        .splash-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            animation: splashBackgroundShift 15s ease-in-out infinite;
+        }
+        
+        @keyframes splashBackgroundShift {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(2deg); }
+        }
+        
+        .splash-content {
+            text-align: center;
+            color: white;
+            z-index: 10;
+            position: relative;
+        }
+        
+        .splash-logo {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 30px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            box-shadow: 
+                0 8px 32px rgba(31, 38, 135, 0.37),
+                0 4px 16px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes logoFloat {
+            0%, 100% { 
+                transform: translateY(0px) scale(1) rotate(0deg);
+            }
+            25% { 
+                transform: translateY(-15px) scale(1.05) rotate(2deg);
+            }
+            50% { 
+                transform: translateY(-5px) scale(1.02) rotate(-1deg);
+            }
+            75% { 
+                transform: translateY(-12px) scale(1.03) rotate(1deg);
+            }
+        }
+        
+        .splash-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: titleSlideIn 1s ease-out;
+            letter-spacing: 2px;
+        }
+        
+        .splash-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            animation: subtitleFadeIn 1.5s ease-out;
+            font-weight: 300;
+        }
+        
+        @keyframes titleSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        @keyframes subtitleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 0.9;
+                transform: translateY(0);
+            }
+        }
+        
+        .splash-loader {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        
+        .splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        @media (max-width: 480px) {
+            .splash-logo {
+                width: 100px;
+                height: 100px;
+                font-size: 40px;
+                border-radius: 25px;
+            }
+            
+            .splash-title {
+                font-size: 2rem;
+            }
+            
+            .splash-subtitle {
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .splash-logo {
+                width: 80px;
+                height: 80px;
+                font-size: 32px;
+                border-radius: 20px;
+            }
+            
+            .splash-title {
+                font-size: 1.8rem;
+            }
+            
+            .splash-subtitle {
+                font-size: 0.9rem;
+            }
+        }
+        @media (max-width: 480px) {
+            /* Prevenir zoom en inputs */
+            input, textarea, select {
+                font-size: 16px;
+            }
+            
+            /* Optimizar scroll */
+            html, body {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior: contain;
+            }
+            
+            /* Prevenir selección de texto accidental */
+            .btn, .theme-toggle {
+                -webkit-user-select: none;
+                -moz-user-select: none;
+                -ms-user-select: none;
+                user-select: none;
+            }
+            
+            /* Optimizar animaciones para móviles */
+            * {
+                -webkit-transform: translateZ(0);
+                -moz-transform: translateZ(0);
+                -ms-transform: translateZ(0);
+                -o-transform: translateZ(0);
+                transform: translateZ(0);
+            }
+        }
+        
+        @media (max-width: 360px) {
+            /* Ajustes extra para pantallas muy pequeñas */
+            .card {
+                margin: 0 auto;
+            }
+            
+            /* Reducir efectos visuales para mejor rendimiento */
+            .team-cloud {
+                animation-duration: 30s;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <div class="splash-logo">
+                
+            </div>
+            <div class="splash-title">Clase de Hoy</div>
+            <div class="splash-subtitle">Sistema de Selección de Equipos</div>
+            <div class="splash-loader"></div>
+        </div>
+    </div>
+
+    <!-- Fondo animado de equipos -->
+    <div class="team-clouds" id="teamClouds"></div>
+
+    <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+        <span id="themeIcon">🌙</span>
+    </button>
+
+    <div class="card">
+        <h1>Nombre de Equipo</h1>
+        <div class="counter">
+            <span class="status-indicator status-online"></span>
+            <span id="counterText">Equipos disponibles: --</span>
+        </div>
+        <div id="loader" class="loader"></div>
+        <div id="resultado">?</div>
+        
+        <button id="btnSelect" class="btn btn-select" onclick="obtenerCandidato()"> Seleccionar Equipo</button>
+        <button id="btnConfirm" class="btn btn-confirm" onclick="confirmarEleccion()"> Confirmar y Marcar</button>
+        <button id="btnCancel" class="btn btn-cancel" onclick="cancelar()"> Cancelar</button>
+    </div>
+
+    <script>
+        // 
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyMpnsCbQv5XpJw9NZ8X7lifoVMrxx44GWRrykZzK46j5dyFbE53Vh5Byr-WY2lglfjiA/exec';
+        
+        let equipoActual = null;
+        let equiposRestantes = 0; // Contador local
+        let isDarkMode = localStorage.getItem('darkMode') === 'true';
+        let sincronizacionInterval = null;
+        let equiposDisponibles = []; // Lista de equipos disponibles
+
+        const ui = {
+            res: document.getElementById('resultado'),
+            loader: document.getElementById('loader'),
+            btnSel: document.getElementById('btnSelect'),
+            btnConf: document.getElementById('btnConfirm'),
+            btnCanc: document.getElementById('btnCancel'),
+            counter: document.getElementById('counterText'),
+            themeIcon: document.getElementById('themeIcon'),
+            statusIndicator: document.querySelector('.status-indicator')
+        };
+
+        // Inicializar tema
+        function initTheme() {
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                ui.themeIcon.textContent = '';
+            }
+        }
+
+        // Toggle tema
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode');
+            ui.themeIcon.textContent = isDarkMode ? '' : '';
+            localStorage.setItem('darkMode', isDarkMode);
+        }
+
+        // Cargar equipos disponibles para el fondo animado
+        function cargarEquiposParaFondo() {
+            fetch(SCRIPT_URL + '?action=listar')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success' && data.teams) {
+                        equiposDisponibles = data.teams;
+                        crearNubesDeEquipos();
+                    }
+                })
+                .catch(err => {
+                    console.error('Error al cargar equipos para fondo:', err);
+                    // Usar equipos de ejemplo si hay error
+                    equiposDisponibles = ['Equipo Alpha', 'Equipo Beta', 'Equipo Gamma', 'Equipo Delta', 'Equipo Epsilon'];
+                    crearNubesDeEquipos();
+                });
+        }
+        
+        // Crear nubes de equipos flotantes
+        function crearNubesDeEquipos() {
+            const container = document.getElementById('teamClouds');
+            container.innerHTML = ''; // Limpiar nubes existentes
+            
+            if (equiposDisponibles.length === 0) return;
+            
+            // Crear múltiples nubes con diferentes posiciones y velocidades
+            const numNubes = Math.min(equiposDisponibles.length * 2, 15); // Máximo 15 nubes
+            
+            for (let i = 0; i < numNubes; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'team-cloud';
+                
+                // Asignar velocidad aleatoria
+                const speeds = ['slow', 'medium', 'fast'];
+                cloud.classList.add(speeds[Math.floor(Math.random() * speeds.length)]);
+                
+                // Posición vertical aleatoria
+                cloud.style.top = Math.random() * 80 + '%'; // Entre 0% y 80%
+                
+                // Retraso aleatorio para que no empiecen todas iguales
+                cloud.style.animationDelay = Math.random() * 20 + 's';
+                
+                // Equipo aleatorio (puede repetir)
+                const equipoIndex = Math.floor(Math.random() * equiposDisponibles.length);
+                cloud.textContent = equiposDisponibles[equipoIndex];
+                
+                // Tamaño variable
+                const scale = 0.8 + Math.random() * 0.4; // Entre 0.8 y 1.2
+                cloud.style.fontSize = `${scale}rem`;
+                
+                container.appendChild(cloud);
+            }
+        }
+
+        // Actualizar nubes cuando cambian los equipos disponibles
+        function actualizarNubesDeEquipos() {
+            cargarEquiposParaFondo();
+        }
+        
+        // Splash Screen
+        function hideSplashScreen() {
+            const splashScreen = document.getElementById('splashScreen');
+            if (splashScreen) {
+                splashScreen.classList.add('hidden');
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                }, 800);
+            }
+        }
+        
+        function cargarContador() {
+            updateStatus('loading');
+            fetch(SCRIPT_URL + '?action=contador')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        equiposRestantes = data.remaining; // Sincronizar variable local
+                        updateCounter(data.remaining);
+                    } else {
+                        updateCounter(0);
+                    }
+                    updateStatus('online');
+                })
+                .catch(err => {
+                    console.error('Error al cargar contador:', err);
+                    updateCounter('--');
+                    updateStatus('offline');
+                });
+        }
+
+        // Verificación silenciosa del contador real
+        function verificarContadorReal() {
+            fetch(SCRIPT_URL + '?action=contador')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success' && data.remaining !== equiposRestantes) {
+                        console.log(`Sincronizando contador: ${equiposRestantes} → ${data.remaining}`);
+                        equiposRestantes = data.remaining;
+                        updateCounter(data.remaining);
+                    }
+                })
+                .catch(err => {
+                    console.error('Error en verificación silenciosa:', err);
+                });
+        }
+
+        // Actualización local inmediata
+        function updateCounterLocal() {
+            if (equiposRestantes > 0) {
+                equiposRestantes--;
+                updateCounter(equiposRestantes);
+            }
+        }
+
+        // Iniciar sincronización periódica
+        function iniciarSincronizacionPeriodica() {
+            // Limpiar intervalo existente
+            if (sincronizacionInterval) {
+                clearInterval(sincronizacionInterval);
+            }
+            
+            // Sincronizar cada 60 segundos
+            sincronizacionInterval = setInterval(() => {
+                if (document.visibilityState === 'visible') { // Solo si la pestaña está activa
+                    verificarContadorReal();
+                }
+            }, 60000);
+        }
+
+        // Actualizar contador
+        function updateCounter(count) {
+            equiposRestantes = count;
+            ui.counter.textContent = `Equipos disponibles: ${count}`;
+            
+            // Animar cambio
+            ui.counter.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                ui.counter.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // Actualizar indicador de estado
+        function updateStatus(status) {
+            ui.statusIndicator.className = 'status-indicator';
+            switch(status) {
+                case 'online':
+                    ui.statusIndicator.classList.add('status-online');
+                    break;
+                case 'offline':
+                    ui.statusIndicator.classList.add('status-offline');
+                    break;
+                case 'loading':
+                    ui.statusIndicator.classList.add('status-loading');
+                    break;
+            }
+        }
+
+        function obtenerCandidato() {
+            if (SCRIPT_URL.includes('AQUI_PEGA')) return alert("Falta la URL del script");
+            
+            ui.btnSel.style.display = 'none';
+            ui.res.style.display = 'none';
+            ui.loader.style.display = 'block';
+            updateStatus('loading');
+
+            fetch(SCRIPT_URL + '?action=obtener')
+                .then(r => r.json())
+                .then(data => {
+                    ui.loader.style.display = 'none';
+                    ui.res.style.display = 'flex';
+                    
+                    if (data.status === 'success') {
+                        equipoActual = data.team;
+                        ui.res.innerText = equipoActual;
+                        ui.res.style.color = "#667eea";
+                        
+                        // Actualizar contador con datos de la API (prioridad)
+                        if (data.remaining !== undefined) {
+                            equiposRestantes = data.remaining;
+                            updateCounter(data.remaining);
+                        }
+                        
+                        // Animar resultado
+                        setTimeout(() => {
+                            ui.res.classList.add('show');
+                        }, 100);
+                        
+                        // Mostrar botones de decisión
+                        ui.btnConf.style.display = 'block';
+                        ui.btnCanc.style.display = 'block';
+                        updateStatus('online');
+                    } else {
+                        ui.res.innerText = "¡Fin!";
+                        ui.res.style.color = "#f44336";
+                        equiposRestantes = 0;
+                        updateCounter(0);
+                        alert(data.message);
+                        ui.btnSel.style.display = 'block';
+                        updateStatus('offline');
+                    }
+                })
+                .catch(err => {
+                    console.error('Error en la petición:', err);
+                    resetUI("Error de red: " + err.message);
+                    updateStatus('offline');
+                });
+        }
+
+        function confirmarEleccion() {
+            if (!equipoActual) return;
+
+            ui.btnConf.disabled = true;
+            ui.btnConf.innerText = "Guardando...";
+            ui.btnCanc.style.display = 'none';
+            updateStatus('loading');
+
+            fetch(SCRIPT_URL + '?action=confirmar&equipo=' + encodeURIComponent(equipoActual))
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'saved') {
+                        ui.res.style.color = "#4CAF50";
+                        ui.res.innerHTML = equipoActual + "<br><span style='font-size:1rem'>✔ Guardado</span>";
+                        ui.res.classList.add('success-animation');
+                        
+                        // NO actualizar contador aquí, esperar a la verificación final
+                        updateStatus('online');
+                        
+                        // Verificación final del contador real después de guardar
+                        setTimeout(() => {
+                            verificarContadorRealFinal();
+                        }, 1000); // Reducido a 1 segundo para respuesta más rápida
+                    } else {
+                        alert("Error al guardar: " + data.message);
+                        cancelar();
+                        updateStatus('offline');
+                    }
+                })
+                .catch(err => {
+                    console.error('Error al confirmar:', err);
+                    alert("Error de red al guardar: " + err.message);
+                    cancelar();
+                    updateStatus('offline');
+                });
+        }
+
+        // Verificación final que actualiza el contador y luego resetea
+        function verificarContadorRealFinal() {
+            fetch(SCRIPT_URL + '?action=contador')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Actualizar contador con el valor real final
+                        equiposRestantes = data.remaining;
+                        updateCounter(data.remaining);
+                        console.log(`Contador final actualizado: ${data.remaining} equipos restantes`);
+                    }
+                    // Resetear después de actualizar el contador
+                    setTimeout(() => {
+                        resetAfterSuccess();
+                    }, 500);
+                })
+                .catch(err => {
+                    console.error('Error en verificación final:', err);
+                    // Resetear incluso si hay error
+                    setTimeout(() => {
+                        resetAfterSuccess();
+                    }, 500);
+                });
+        }
+
+        function resetAfterSuccess() {
+            equipoActual = null;
+            ui.res.innerText = "?";
+            ui.res.style.color = document.body.classList.contains('dark-mode') ? "#ffffff" : "#333";
+            ui.res.classList.remove('show', 'success-animation');
+            ui.btnSel.style.display = 'block';
+            ui.btnConf.style.display = 'none';
+            ui.btnCanc.style.display = 'none';
+            ui.btnConf.disabled = false;
+            ui.btnConf.innerText = "✅ Confirmar y Marcar";
+            updateStatus('online');
+            // NO recargar el contador aquí para mantener el valor actualizado
+        }
+
+        function cancelar() {
+            equipoActual = null;
+            ui.res.innerText = "?";
+            ui.res.style.color = document.body.classList.contains('dark-mode') ? "#ffffff" : "#333";
+            ui.res.classList.remove('show', 'success-animation');
+            ui.btnSel.style.display = 'block';
+            ui.btnConf.style.display = 'none';
+            ui.btnCanc.style.display = 'none';
+            ui.btnConf.disabled = false;
+            ui.btnConf.innerText = "✅ Confirmar y Marcar";
+            updateStatus('online');
+            
+            // Verificación silenciosa al cancelar
+            verificarContadorReal();
+        }
+
+        function resetUI(msg) {
+            ui.loader.style.display = 'none';
+            ui.res.style.display = 'flex';
+            ui.res.innerText = msg || "Error";
+            ui.res.style.color = "#f44336";
+            ui.res.classList.remove('show', 'success-animation');
+            ui.btnSel.style.display = 'block';
+            updateStatus('offline');
+        }
+
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateStatus('online');
+            updateCounter('--');
+            
+            // Ocultar splash screen después de 2.5 segundos
+            setTimeout(() => {
+                hideSplashScreen();
+            }, 2500);
+            
+            // Cargar contador real desde la API
+            cargarContador();
+            
+            // Cargar equipos para el fondo animado
+            cargarEquiposParaFondo();
+            
+            // Iniciar sincronización periódica
+            iniciarSincronizacionPeriodica();
+            
+            // Sincronizar cuando la pestaña se hace visible
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    verificarContadorReal();
+                }
+            });
+        });
+
+        // Registro del Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('SW registrado', reg))
+                .catch(err => console.log('SW error', err));
+        }
+    </script>
+</body>
+</html>
